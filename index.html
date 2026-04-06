@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHPT Navigator 2025</title>
+<style>
+body { font-family: Arial; padding: 20px; }
+input, select { width: 100%; margin: 5px 0; padding: 8px; }
+button { padding: 10px; width: 100%; background: #007AFF; color: white; border: none; }
+.card { margin-top: 15px; padding: 15px; border-radius: 10px; }
+.red { background: #ffe5e5; }
+.yellow { background: #fff8e1; }
+.green { background: #e8f5e9; }
+</style>
+</head>
+
+<body>
+
+<h2>SHPT Navigator 2025</h2>
+
+<h3>検査値入力</h3>
+Ca <input id="ca" type="number">
+P <input id="p" type="number">
+PTH <input id="pth" type="number">
+ALP <input id="alp" type="number">
+
+<h3>薬剤</h3>
+<select id="vdra"><option value="0">VDRAなし</option><option value="1">あり</option></select>
+<select id="calcimimetic"><option value="0">なし</option><option value="1">あり</option></select>
+<select id="caBinder"><option value="0">Ca吸着薬なし</option><option value="1">あり</option></select>
+
+<button onclick="analyze()">解析</button>
+
+<div id="result"></div>
+
+<script>
+function analyze() {
+  let ca = parseFloat(document.getElementById("ca").value);
+  let p = parseFloat(document.getElementById("p").value);
+  let pth = parseFloat(document.getElementById("pth").value);
+  let alp = parseFloat(document.getElementById("alp").value);
+  let vdra = document.getElementById("vdra").value;
+  let calc = document.getElementById("calcimimetic").value;
+  let caBinder = document.getElementById("caBinder").value;
+
+  let output = "";
+
+  // 評価
+  let issues = [];
+  if (p > 5.5) issues.push("高リン血症");
+  if (ca > 9.5) issues.push("高Ca血症");
+  if (pth > 240) issues.push("PTH高値");
+
+  // 低回転骨
+  if (pth < 60 && alp < 100) issues.push("低回転骨疑い");
+
+  // 治療
+  let treatment = [];
+  if (p > 5.5) treatment.push("非Caリン吸着薬強化");
+  if (ca > 9.5) treatment.push("Ca負荷回避・カルシミメティクス");
+  if (pth > 240) treatment.push("PTH低下治療（calcimimetic or VDRA）");
+
+  // 禁忌
+  let warning = "";
+  if (ca > 9.5 && vdra == "1") warning = "⚠️ 高CaでのVDRAは注意";
+
+  output += "<div class='card red'><b>問題点:</b><br>" + issues.join("<br>") + "</div>";
+  output += "<div class='card yellow'><b>治療提案:</b><br>" + treatment.join("<br>") + "</div>";
+  output += "<div class='card green'><b>注意:</b><br>" + warning + "</div>";
+
+  document.getElementById("result").innerHTML = output;
+}
+</script>
+
+</body>
+</html>
